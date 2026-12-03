@@ -4,6 +4,7 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import { GameFilterProvider } from "../context/GameFilterContext";
+import { FavoritesProvider } from "../context/FavoritesContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getGames } from "../server/games";
 import { checkAdminAuth } from "../server/auth";
@@ -49,9 +50,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body className="font-sans wrap-anywhere antialiased selection:bg-accent/20">
         <QueryClientProvider client={queryClient}>
           <GameFilterProvider>
-            <Header />
-            {children}
-            <Footer />
+            <FavoritesProvider>
+              <Header />
+              {children}
+              <Footer />
+            </FavoritesProvider>
           </GameFilterProvider>
         </QueryClientProvider>
         <TanStackDevtools

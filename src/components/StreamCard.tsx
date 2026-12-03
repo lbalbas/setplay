@@ -1,7 +1,8 @@
-import { Play, Trophy } from "lucide-react";
+import { Play, Star, Trophy } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { MatchedStream } from "#/server/matching";
 import { getTwitchThumbnail } from "#/utils/formatThumbnail";
+import { useFavorites } from "#/context/FavoritesContext";
 
 interface StreamCardProps {
   stream: MatchedStream;
@@ -9,6 +10,9 @@ interface StreamCardProps {
 }
 
 export default function StreamCard({ stream, onClick }: StreamCardProps) {
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const favorited = isFavorite(stream.streamName);
+
   const formatViewers = (count: number) => {
     if (count >= 1000) {
       return `${(count / 1000).toFixed(1)}k`;
@@ -55,12 +59,29 @@ export default function StreamCard({ stream, onClick }: StreamCardProps) {
             </span>
           )}
         </div>
-      </div>
-
-      <div className="absolute top-2.5 right-2.5 z-10">
-        <span className="inline-flex items-center gap-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-copy-primary backdrop-blur-sm">
-          {formatViewers(stream.viewerCount)}
-        </span>
+        <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFavorite(stream.streamName);
+            }}
+            aria-pressed={favorited}
+            aria-label={
+              favorited
+                ? `Remove ${stream.displayName} from favorites`
+                : `Add ${stream.displayName} to favorites`
+            }
+            className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded bg-black/60 backdrop-blur-sm transition-colors duration-150 ${
+              favorited ? "text-accent" : "text-copy-secondary hover:text-white"
+            }`}
+          >
+            <Star aria-hidden="true" className={`h-3.5 w-3.5 ${favorited ? "fill-current" : ""}`} />
+          </button>
+          <span className="inline-flex items-center gap-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-copy-primary backdrop-blur-sm">
+            {formatViewers(stream.viewerCount)}
+          </span>
+        </div>
       </div>
 
       <div className="flex grow flex-col p-4">

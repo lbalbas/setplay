@@ -55,6 +55,7 @@
 - **Header Search Removal & E2E Auth Token Resilience**: Commented out the cosmetic dummy search bar from the global header shell (`Header.tsx`) to eliminate non-functional UI affordances. Added dynamic admin token resolution (`getValidAdminToken`) in `tests/e2e/fixtures.ts` with URI component encoding in test cookie injection to ensure E2E tests stay synced with `.dev.vars` / `ADMIN_TOKEN` secrets. Verified all 33 Playwright E2E and 44 Vitest unit tests pass 100%.
 - **Automated CI/CD Pipeline**: Configured GitHub Actions workflow in `.github/workflows/ci-cd.yml` with dual-branch triggers (`main`/`master`), pnpm caching, oxlint linting, Vitest unit test suite, and automated Cloudflare Worker deployment via `cloudflare/wrangler-action` on verified pushes. Added `"db:migrate:remote"` command to `package.json` for remote D1 migrations.
 - **Stream Type Filters Cleanup**: Removed unused `Ranked` and `Pro Play` filter pills from `StreamGrid.tsx` (`STREAM_TYPE_FILTERS`), keeping `All`, `Tournament`, and `Casual` to match the matching engine's `StreamType` (`"tournament" | "casual"`).
+- **Stream Favorites & Persistence**: Implemented `FavoritesProvider` (`src/context/FavoritesContext.tsx`) with `localStorage` persistence (`setplay_favorites`), added an accessible star toggle button to `StreamCard.tsx`, added the `⭐ Favorites` filter pill to `StreamGrid.tsx`, and added TDD component tests in `src/tests/unit/favorites.test.tsx`.
 
 ## In Progress
 

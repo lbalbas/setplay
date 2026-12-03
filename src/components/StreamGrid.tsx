@@ -3,6 +3,7 @@ import { useLoaderData } from "@tanstack/react-router";
 import StreamCard from "./StreamCard";
 import { TrendingUp, Trophy } from "lucide-react";
 import { useGameFilter } from "#/context/GameFilterContext";
+import { useFavorites } from "#/context/FavoritesContext";
 import { useLiveStreams } from "#/hooks/useLiveStreams";
 import type { MatchedStream } from "#/server/matching";
 import type { Game } from "#/server/db/schema";
@@ -15,11 +16,13 @@ const STREAM_TYPE_FILTERS = [
   { id: "all", label: "All" },
   { id: "tournament", label: "Tournament" },
   { id: "casual", label: "Casual" },
+  { id: "favorites", label: "⭐ Favorites" },
 ];
 
 export default function StreamGrid({ selectedGame: propSelectedGame }: StreamGridProps) {
   const [selectedType, setSelectedType] = useState<string>("all");
   const { selectedGame: contextSelectedGame } = useGameFilter();
+  const { isFavorite } = useFavorites();
   const selectedGame = propSelectedGame ?? contextSelectedGame;
   const streams = useLiveStreams().data;
   const rootGames = useLoaderData({ from: "__root__" }) as Game[];
@@ -44,9 +47,10 @@ export default function StreamGrid({ selectedGame: propSelectedGame }: StreamGri
   // Filter streams by selected game
   const gameFilteredStreams = streams.filter(isGameMatch);
 
-  // Filter streams by stream type
+  // Filter streams by stream type or favorites
   const typeFilteredStreams = gameFilteredStreams.filter((stream) => {
     if (selectedType === "all") return true;
+    if (selectedType === "favorites") return isFavorite(stream.streamName);
     return stream.streamType === selectedType;
   });
 
