@@ -14,9 +14,7 @@ interface StreamGridProps {
 const STREAM_TYPE_FILTERS = [
   { id: "all", label: "All" },
   { id: "tournament", label: "Tournament" },
-  { id: "ranked", label: "Ranked" },
   { id: "casual", label: "Casual" },
-  { id: "pro_play", label: "Pro Play" },
 ];
 
 export default function StreamGrid({ selectedGame: propSelectedGame }: StreamGridProps) {
