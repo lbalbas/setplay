@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="live-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF282" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#FFF282" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0A0A08" stroke="#292923" stroke-width="2" />
+  <text
+    x="29"
+    y="46"
+    text-anchor="middle"
+    fill="#FFFFFF"
+    font-family="Fraunces, Georgia, 'Times New Roman', serif"
+    font-size="40"
+    font-weight="700"
+  >S</text>
+  <circle cx="48" cy="18" r="10" fill="url(#live-glow)" />
+  <circle cx="48" cy="18" r="5" fill="#FFF282" />
+</svg>

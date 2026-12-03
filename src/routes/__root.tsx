@@ -34,7 +34,13 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       { name: "description", content: "SetPlay — Live FGC Tournament Stream Hub" },
       { title: "SetPlay" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.json" },
+    ],
   }),
   shellComponent: RootDocument,
 });
