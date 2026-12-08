@@ -56,6 +56,7 @@
 - **Automated CI/CD Pipeline**: Configured GitHub Actions workflow in `.github/workflows/ci-cd.yml` with dual-branch triggers (`main`/`master`), pnpm caching, oxlint linting, Vitest unit test suite, and automated Cloudflare Worker deployment via `cloudflare/wrangler-action` on verified pushes. Added `"db:migrate:remote"` command to `package.json` for remote D1 migrations.
 - **Stream Type Filters Cleanup**: Removed unused `Ranked` and `Pro Play` filter pills from `StreamGrid.tsx` (`STREAM_TYPE_FILTERS`), keeping `All`, `Tournament`, and `Casual` to match the matching engine's `StreamType` (`"tournament" | "casual"`).
 - **Stream Favorites & Persistence**: Implemented `FavoritesProvider` (`src/context/FavoritesContext.tsx`) with `localStorage` persistence (`setplay_favorites`), added an accessible star toggle button to `StreamCard.tsx`, added the `⭐ Favorites` filter pill to `StreamGrid.tsx`, and added TDD component tests in `src/tests/unit/favorites.test.tsx`.
+- **Twitch Game ID Fixes & Per-Game Stream Fetching**: Fixed invalid Twitch Game IDs in `src/server/db/seed.sql` and `src/mocks/data.ts` (including GGST `2085304958` -> `517159`, SSBM `16260` -> `16282`, UNI2 `973167198` -> `1787091957`, and COTW `1985390977` -> `185606059`), updated `fetchLiveStreamsByGame` in `src/server/twitch.ts` to query up to 50 streams per game in parallel with deduplication (preventing large directories from crowding out smaller games), added unit test coverage in `src/tests/unit/twitch.test.ts`, and re-seeded production D1 (`setplay-db`).
 
 ## In Progress
 

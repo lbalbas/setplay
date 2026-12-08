@@ -105,34 +105,26 @@ export async function getTwitchAccessToken(env: Env): Promise<string> {
 // 3. Twitch Helix API Client Functions
 // ---------------------------------------------------------------------------
 
+const DEFAULT_STREAMS_PER_GAME = 50;
+
 /**
- * Fetches active live streams for the provided list of Twitch Game IDs.
- * Twitch Helix accepts up to 100 game_id query params per request.
- *
- * @param env Worker environment bindings (KV & Secrets)
- * @param gameIds Array of Twitch Game IDs (e.g. ["518605", "516766"])
- * @returns Array of validated TwitchStream objects
+ * Fetches active live streams for a single Twitch Game ID, capped at `limit` (max 100).
  */
-export async function fetchLiveStreamsByGame(env: Env, gameIds: string[]): Promise<TwitchStream[]> {
-  if (gameIds.length === 0) {
-    return [];
-  }
-
-  const token = await getTwitchAccessToken(env);
-
-  // Build URL with multiple game_id query parameters
+async function fetchLiveStreamsForSingleGame(
+  clientId: string,
+  token: string,
+  gameId: string,
+  limit: number,
+): Promise<TwitchStream[]> {
   const url = new URL("https://api.twitch.tv/helix/streams");
-  url.searchParams.set("first", "100"); // Maximum page size allowed by Twitch
+  url.searchParams.set("game_id", gameId);
+  url.searchParams.set("first", String(Math.min(Math.max(limit, 1), 100)));
   url.searchParams.set("type", "live");
-
-  for (const gameId of gameIds) {
-    url.searchParams.append("game_id", gameId);
-  }
 
   const response = await fetch(url.toString(), {
     method: "GET",
     headers: {
-      "Client-ID": env.TWITCH_CLIENT_ID,
+      "Client-ID": clientId,
       Authorization: `Bearer ${token}`,
     },
   });
@@ -143,9 +135,43 @@ export async function fetchLiveStreamsByGame(env: Env, gameIds: string[]): Promi
   }
 
   const json = await response.json();
-
-  // Validate raw Twitch payload against Zod schema
   const parsed = TwitchStreamsResponseSchema.parse(json);
-
   return parsed.data;
+}
+
+/**
+ * Fetches active live streams for each provided Twitch Game ID, capped per game
+ * so high-traffic directories cannot crowd out smaller games.
+ *
+ * @param env Worker environment bindings (KV & Secrets)
+ * @param gameIds Array of Twitch Game IDs (e.g. ["55453844", "517159"])
+ * @param limitPerGame Maximum streams to fetch per game (default 50, max 100)
+ * @returns Deduplicated array of validated TwitchStream objects
+ */
+export async function fetchLiveStreamsByGame(
+  env: Env,
+  gameIds: string[],
+  limitPerGame: number = DEFAULT_STREAMS_PER_GAME,
+): Promise<TwitchStream[]> {
+  const uniqueGameIds = Array.from(new Set(gameIds));
+  if (uniqueGameIds.length === 0) {
+    return [];
+  }
+
+  const token = await getTwitchAccessToken(env);
+
+  const perGameResults = await Promise.all(
+    uniqueGameIds.map((gameId) =>
+      fetchLiveStreamsForSingleGame(env.TWITCH_CLIENT_ID, token, gameId, limitPerGame),
+    ),
+  );
+
+  const byId = new Map<string, TwitchStream>();
+  for (const streams of perGameResults) {
+    for (const stream of streams) {
+      byId.set(stream.id, stream);
+    }
+  }
+
+  return Array.from(byId.values());
 }
